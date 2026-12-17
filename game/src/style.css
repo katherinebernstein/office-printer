@@ -146,29 +146,6 @@ header button,
   box-shadow: 0 3px 10px #31231120;
   backdrop-filter: blur(12px);
 }
-#mute.play-music {
-  display: flex;
-  width: auto;
-  gap: 7px;
-  padding: 0 15px;
-  border-radius: 24px;
-  font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-#mute.play-music svg {
-  color: var(--amber);
-}
-@media (max-width: 450px) {
-  #mute.play-music {
-    padding: 0 10px;
-    font-size: 12px;
-    gap: 5px;
-  }
-  #mute.play-music svg {
-    width: 16px;
-  }
-}
 .options button:hover {
   background: #171611;
 }
@@ -924,15 +901,6 @@ h2 {
   .brand small {
     font-size: clamp(7px, 1.9vw, 8px);
     letter-spacing: 0.045em;
-  }
-}
-@media (max-width: 374px) {
-  #mute.play-music {
-    width: 38px;
-    justify-content: center;
-  }
-  #mute.play-music span {
-    display: none;
   }
 }
 #sensor {

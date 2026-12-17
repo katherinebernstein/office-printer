@@ -8,7 +8,7 @@ You’re the printer.
 
 Press **Space** to feed the page. Wait for **In reach**, then press **R** to take it back. See how much misery you can cause before Martin from IT turns up. When he’s watching, you might want to work perfectly.
 
-The game has three endings, fourteen discoveries and a service record the office would prefer you didn’t read. Progress is saved in your browser. For the best view, use a wide window with WebGL 2 enabled. The title screen plays “Hold, Please.” If the browser waits for a click, select **Play music** or press **M**. Office sounds begin with your shift.
+The game has three endings, fourteen discoveries and a service record the office would prefer you didn’t read. Progress is saved in your browser. For the best view, use a wide window with WebGL 2 enabled. Title music is on by default. If the browser blocks autoplay, “Hold, Please” starts on the first click, tap or keypress. Press **M** to mute. Office sounds begin with your shift.
 
 [Controls and game guide](game/README.md) · [Download the standalone game](https://github.com/katherinebernstein/office-printer/raw/refs/heads/main/docs/index.html)
 

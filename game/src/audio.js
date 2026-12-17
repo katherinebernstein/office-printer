@@ -4,6 +4,7 @@ export class Sound {
     this.onStateChange = onStateChange
     this.muted = false
     this.musicOn = true
+    this.musicLevel = 0
     this.bank = {}
     this.active = new Set()
     this.pendingEffects = new Map()
@@ -47,6 +48,8 @@ export class Sound {
         .decodeAudioData(buf.buffer)
         .then((a) => {
           this.bank[k] = a
+          // Start the requested mix as soon as the loop decodes, even between frames.
+          if (k === 'music') this.track(k, this.musicLevel)
           // Decoding alone must never cue office noise on the title screen.
           const effect = this.pendingEffects.get(k)
           if (effect) this.play(k, ...effect)
@@ -58,9 +61,13 @@ export class Sound {
         })
     }
   }
+  resumeTitle() {
+    if (this.ctx && this.ctx.state !== 'running' && this.musicOn && !this.muted) this.pause(false)
+  }
   // Keep the same music source running across the menu and game. Clear
   // every other sound before resuming a suspended shift or final report.
   enterTitle() {
+    if (!this.ctx) this.unlock()
     this.clear()
     const music = this.tracks.music
     for (const source of this.active) {
@@ -104,6 +111,7 @@ export class Sound {
     return { s, g }
   }
   track(k, volume, pan = 0) {
+    if (k === 'music') this.musicLevel = volume
     let track = this.tracks[k]
     if (!track && volume > 0) this.tracks[k] = track = this.play(k, 0, pan, true)
     if (track && track.level !== volume) {

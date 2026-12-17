@@ -214,27 +214,20 @@ function input(id) {
 function updateSoundButton() {
   const button = $('#mute')
   button.disabled = !sound.ctx
-  const waiting = !started && !!sound.ctx && !sound.muted && (!sound.musicOn || sound.ctx.state !== 'running')
-  const label = !sound.ctx
-    ? 'Audio unavailable'
-    : waiting
-      ? 'Play music'
-      : sound.muted
-        ? 'Enable sound'
-        : 'Mute sound'
-  button.classList.toggle('play-music', waiting)
-  button.innerHTML =
-    svg(sound.muted || waiting || !sound.ctx ? icons.mute : icons.sound) +
-    (waiting ? '<span>Play music</span>' : '')
-  button.title = label + ' · M'
+  const silent = sound.muted || (!started && !sound.musicOn)
+  const label = !sound.ctx ? 'Audio unavailable' : silent ? 'Enable sound' : 'Mute sound'
+  // A suspended context can mean the browser is waiting for user activation.
+  // The speaker always reflects the player's setting.
+  const waiting = !started && !silent && sound.ctx?.state === 'suspended'
+  button.innerHTML = svg(silent || !sound.ctx ? icons.mute : icons.sound)
+  button.title = label + ' · M' + (waiting ? ' · Music starts on first interaction' : '')
   button.setAttribute('aria-label', label)
 }
 function mute() {
-  // A locked browser needs one deliberate play gesture, not a mute/unmute cycle.
-  if (!started && (sound.muted || $('#mute').classList.contains('play-music'))) {
+  if (!started && (sound.muted || !sound.musicOn)) {
     sound.musicOn = true
     sound.mute(false)
-    sound.unlock()
+    sound.resumeTitle()
   } else {
     sound.mute(!sound.muted)
   }
@@ -445,7 +438,7 @@ window.addEventListener('keydown', (e) => {
     return
   }
   if (!started && e.target instanceof HTMLButtonElement && ['Space', 'Enter'].includes(e.code)) return
-  if (!started && !sound.muted && sound.musicOn && sound.ctx?.state !== 'running') sound.unlock()
+  if (!started) sound.resumeTitle()
   if (paused) return
   if (briefing && e.code === 'Enter') {
     e.preventDefault()
@@ -503,16 +496,13 @@ document.addEventListener('visibilitychange', () => {
   if (!started) sound.pause(document.hidden)
   else if (document.hidden && !paused) panel('pause')
 })
-document.addEventListener('click', (e) => {
-  if (
-    !started &&
-    !e.target.closest('#mute') &&
-    !sound.muted &&
-    sound.musicOn &&
-    sound.ctx?.state !== 'running'
-  )
-    sound.unlock()
-})
+// Mouse activation can arrive on press, touch activation on release.
+function resumeTitleOnInput(e) {
+  if (!started && !document.hidden && !e.target.closest('#mute')) sound.resumeTitle()
+}
+for (const type of ['pointerdown', 'pointerup', 'touchend', 'click']) {
+  document.addEventListener(type, resumeTitleOnInput, { capture: true, passive: true })
+}
 document.addEventListener('pointerdown', (e) => {
   if (popover && !e.target.closest('#pop,#fault,#job')) pop()
 })
@@ -645,7 +635,7 @@ try {
   $('#jump').hidden = !Object.keys(save.chapters).length
   world.update(0.016, s, sound)
   $('#loading').hidden = true
-  sound.unlock()
+  sound.enterTitle()
   if (document.hidden) sound.pause(true)
   updateSoundButton()
   requestAnimationFrame(frame)
