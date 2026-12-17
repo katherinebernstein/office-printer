@@ -2,13 +2,13 @@
 
 **[Play Office Printer in your browser](https://katherinebernstein.github.io/office-printer/)**
 
-It’s 8:52 on Tuesday at Dobbins & Pike Commercial Interiors. Dave has a board meeting in eight minutes. He needs one sheet of paper.
+It’s 8:52 on Tuesday at Dobbins & Pike. The company motto is *Fasteners · Adhesives · Solutions*. Dave has a board meeting in eight minutes. He needs one sheet of paper.
 
 You’re the printer.
 
 Press **Space** to feed the page. Wait for **In reach**, then press **R** to take it back. See how much misery you can cause before Martin from IT turns up. When he’s watching, you might want to work perfectly.
 
-The game has three endings, fourteen discoveries and a service record the office would prefer you didn’t read. Progress is saved in your browser. For the best view, use a wide window with WebGL 2 enabled. Sound starts when you begin your shift.
+The game has three endings, fourteen discoveries and a service record the office would prefer you didn’t read. Progress is saved in your browser. For the best view, use a wide window with WebGL 2 enabled. The title screen plays “Hold, Please.” If the browser waits for a click, select **Play music** or press **M**. Office sounds begin with your shift.
 
 [Controls and game guide](game/README.md) · [Download the standalone game](https://github.com/katherinebernstein/office-printer/raw/refs/heads/main/docs/index.html)
 

@@ -7,7 +7,7 @@ import { serviceList } from './service.js'
 import { advice } from './reactions.js'
 const $ = (sel) => document.querySelector(sel)
 const ui = $('#stage'),
-  sound = new Sound()
+  sound = new Sound(updateSoundButton)
 let world,
   modal = '',
   popover = '',
@@ -86,7 +86,6 @@ $('#pause').innerHTML = svg(icons.pause, 3.8)
 $('#help').innerHTML = svg(icons.help)
 $('#startIcon').innerHTML = svg('M8 5 18 12 8 19Z').replace('fill="none"', 'fill="currentColor"')
 $('#tasks span').innerHTML = svg(icons.tool)
-$('#mute').innerHTML = svg(icons.sound)
 for (const [id, [label, shortcut, path]] of Object.entries(keys)) {
   let b = document.createElement('button')
   b.id = id
@@ -97,7 +96,7 @@ for (const [id, [label, shortcut, path]] of Object.entries(keys)) {
   $('#actionkeys').append(b)
 }
 function emit(e) {
-  if (e.type === 'fx') sound.play(e.value, e.data.volume, e.data.pan)
+  if (e.type === 'fx') sound.effect(e.value, e.data.volume, e.data.pan)
   if (e.type === 'say') sound.line(e.value, e.data)
   if (e.type === 'completed') sound.forgetReaction()
   if (e.type === 'deliver') world.printer.collect(s)
@@ -141,7 +140,7 @@ function emit(e) {
     $('#chapter span').textContent = chapters[e.value][3]
     $('#chapter').classList.add('show')
     if (e.value === 'door') {
-      sound.play('footsteps', 0.27, -0.65)
+      sound.effect('footsteps', 0.27, -0.65)
       hint('Press Space to feed the first page', 6)
     }
     if (s.inspection || s.ending) chapterTimer = 0
@@ -212,22 +211,45 @@ function input(id) {
     setTimeout(() => el.classList.remove('pressed'), 125)
   }
 }
+function updateSoundButton() {
+  const button = $('#mute')
+  button.disabled = !sound.ctx
+  const waiting = !started && !!sound.ctx && !sound.muted && (!sound.musicOn || sound.ctx.state !== 'running')
+  const label = !sound.ctx
+    ? 'Audio unavailable'
+    : waiting
+      ? 'Play music'
+      : sound.muted
+        ? 'Enable sound'
+        : 'Mute sound'
+  button.classList.toggle('play-music', waiting)
+  button.innerHTML =
+    svg(sound.muted || waiting || !sound.ctx ? icons.mute : icons.sound) +
+    (waiting ? '<span>Play music</span>' : '')
+  button.title = label + ' · M'
+  button.setAttribute('aria-label', label)
+}
 function mute() {
-  sound.mute(!sound.muted)
-  $('#mute').innerHTML = svg(sound.muted ? icons.mute : icons.sound)
-  $('#mute').setAttribute('aria-label', sound.muted ? 'Enable sound' : 'Mute sound')
+  // A locked browser needs one deliberate play gesture, not a mute/unmute cycle.
+  if (!started && (sound.muted || $('#mute').classList.contains('play-music'))) {
+    sound.musicOn = true
+    sound.mute(false)
+    sound.unlock()
+  } else {
+    sound.mute(!sound.muted)
+  }
+  updateSoundButton()
 }
 function start(ch = 'door', snapshot = null) {
   sound.unlock()
-  sound.clear()
-  close()
   started = true
+  close()
+  updateSoundButton()
   ui.dataset.mode = 'play'
   lastScore = null
   pointsTime = 0
   world.glance(0, 0)
   s.start(ch, snapshot || (ch === 'door' ? null : save.chapters[ch]))
-  sound.pause(false)
 }
 function close() {
   $('#shade').hidden = true
@@ -241,6 +263,7 @@ function close() {
 function home() {
   dismiss()
   $('#patience').hidden = true
+  sound.enterTitle()
   close()
   s = new Shift(emit)
   started = false
@@ -248,8 +271,7 @@ function home() {
   ui.dataset.scene = ''
   ui.classList.remove('retired')
   $('#promotion').hidden = true
-  sound.clear()
-  sound.pause(true)
+  updateSoundButton()
   $('#fade').style.opacity = 0
   world.printer.reset()
   $('#sticky').hidden = true
@@ -258,7 +280,7 @@ function home() {
 function panel(mode) {
   modal = mode
   paused = true
-  sound.pause(true)
+  if (started) sound.pause(true)
   pop()
   const sheet = $('#shade'),
     content = $('#content'),
@@ -422,6 +444,8 @@ window.addEventListener('keydown', (e) => {
     mute()
     return
   }
+  if (!started && e.target instanceof HTMLButtonElement && ['Space', 'Enter'].includes(e.code)) return
+  if (!started && !sound.muted && sound.musicOn && sound.ctx?.state !== 'running') sound.unlock()
   if (paused) return
   if (briefing && e.code === 'Enter') {
     e.preventDefault()
@@ -476,7 +500,18 @@ window.addEventListener('keydown', (e) => {
   }
 })
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && started && !paused) panel('pause')
+  if (!started) sound.pause(document.hidden)
+  else if (document.hidden && !paused) panel('pause')
+})
+document.addEventListener('click', (e) => {
+  if (
+    !started &&
+    !e.target.closest('#mute') &&
+    !sound.muted &&
+    sound.musicOn &&
+    sound.ctx?.state !== 'running'
+  )
+    sound.unlock()
 })
 document.addEventListener('pointerdown', (e) => {
   if (popover && !e.target.closest('#pop,#fault,#job')) pop()
@@ -591,6 +626,7 @@ let previous = 0
 function frame(ms) {
   let dt = previous ? Math.min(0.13, (ms - previous) / 1000) : 0.016
   previous = ms
+  if (!document.hidden && !started) sound.update(dt, s)
   if (!paused && !document.hidden) {
     if (started) {
       for (let n = dt; n > 0; n -= 1 / 60) {
@@ -609,6 +645,9 @@ try {
   $('#jump').hidden = !Object.keys(save.chapters).length
   world.update(0.016, s, sound)
   $('#loading').hidden = true
+  sound.unlock()
+  if (document.hidden) sound.pause(true)
+  updateSoundButton()
   requestAnimationFrame(frame)
 } catch (err) {
   console.error(err)

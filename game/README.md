@@ -4,7 +4,7 @@ You’re the fourth-floor copier at Dobbins & Pike. Dave needs a sign for the bo
 
 ## Play
 
-[Play online](https://katherinebernstein.github.io/office-printer/) or open the standalone HTML file in a WebGL 2 browser with hardware acceleration. The standalone file includes the whole game and all 152 audio tracks (132 voice lines, 19 effects and ambience tracks, and one music track). A wide window gives the best view of people approaching from the sides. Audio starts with **Start shift**. Use **Pause → Graphics → Economy** if the rollers stutter.
+[Play online](https://katherinebernstein.github.io/office-printer/) or open the standalone HTML file in a WebGL 2 browser with hardware acceleration. The standalone file includes the whole game and all 152 audio tracks (132 voice lines, 19 effects and ambience tracks, and one music track). A wide window gives the best view of people approaching from the sides. The title screen plays the instrumental “Hold, Please.” If your browser waits for a gesture, click **Play music** or press **M**. Office ambience and effects begin with **Start shift**. Use **Pause → Graphics → Economy** if the rollers stutter.
 
 Press **Space** to start the page. Wait until the display says **In reach**, then press **R**. Try the same trick a few times, or give Dave the page. Watch what Ruth writes down. There are three endings and 14 optional discoveries. Use **Service** to try the Work order, Printout or Desk pad layout. The game remembers your preference.
 

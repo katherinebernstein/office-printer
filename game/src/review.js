@@ -35,7 +35,7 @@ export function review(content, stats, save, final) {
   const page = line(content, 'review')
   const letterhead = line(page, 'letterhead')
   el(letterhead, 'strong', '', 'Dobbins & Pike')
-  el(letterhead, 'span', '', 'Commercial Interiors')
+  el(letterhead, 'span', '', document.getElementById('tagline').textContent)
   el(letterhead, 'b', '', 'Equipment Performance Review')
   const outcome = line(page, 'review-outcome')
   const copy = line(outcome, '')

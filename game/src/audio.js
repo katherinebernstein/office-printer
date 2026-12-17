@@ -1,12 +1,12 @@
-const gainFor = { 'office-loop': 0.18, music: 0.21, feed: 0.178 }
+const gainFor = { 'office-loop': 0.18, music: 0.21, title: 0.42 }
 export class Sound {
-  constructor() {
+  constructor(onStateChange = () => {}) {
+    this.onStateChange = onStateChange
     this.muted = false
-    this.enabled = true
     this.musicOn = true
-    this.paused = false
     this.bank = {}
     this.active = new Set()
+    this.pendingEffects = new Map()
     this.queue = []
     this.clock = 0
     this.caption = ''
@@ -15,13 +15,17 @@ export class Sound {
     this.tracks = {}
   }
   unlock() {
-    if (this.ctx) {
-      this.ctx.resume()
-      return
-    }
+    if (this.ctx) return this.pause(false)
     const C = window.AudioContext || window.webkitAudioContext
     if (!C) return
-    const ctx = (this.ctx = new C())
+    try {
+      this.ctx = new C()
+    } catch {
+      // A browser without available audio output can still run the game.
+      return
+    }
+    const ctx = this.ctx
+    ctx.onstatechange = this.onStateChange
     this.master = ctx.createGain()
     this.master.gain.value = this.muted ? 0 : 0.89
     const limiter = ctx.createDynamicsCompressor()
@@ -29,25 +33,50 @@ export class Sound {
     limiter.ratio.value = 5
     this.output = ctx.createGain()
     this.master.connect(limiter).connect(this.output).connect(ctx.destination)
-    ctx.resume()
+    this.pause(false)
     this.analyser = ctx.createAnalyser()
     this.analyser.fftSize = 512
     this.data = new Uint8Array(512)
     this.analyser.connect(this.master)
-    for (let [k, url] of Object.entries(window.folio.library)) {
+    const library = window.folio.library
+    for (const k of ['music', ...Object.keys(library).filter((k) => k !== 'music')]) {
+      const url = library[k]
       const raw = atob(url.slice(url.indexOf(',') + 1))
       const buf = Uint8Array.from(raw, (c) => c.charCodeAt(0))
       ctx
         .decodeAudioData(buf.buffer)
         .then((a) => {
           this.bank[k] = a
-          if (k === 'wake') this.play('wake', 0.22)
-          if (k === 'footsteps') this.play('footsteps', 0.23, -0.64)
+          // Decoding alone must never cue office noise on the title screen.
+          const effect = this.pendingEffects.get(k)
+          if (effect) this.play(k, ...effect)
+          this.pendingEffects.delete(k)
         })
         .catch(() => {
           this.bank[k] = null
+          this.pendingEffects.delete(k)
         })
     }
+  }
+  // Keep the same music source running across the menu and game. Clear
+  // every other sound before resuming a suspended shift or final report.
+  enterTitle() {
+    this.clear()
+    const music = this.tracks.music
+    for (const source of this.active) {
+      if (source !== music?.s) source.stop()
+    }
+    this.tracks = music ? { music } : {}
+    if (this.ctx) {
+      this.output.gain.value = 1
+      this.track('music', this.musicOn ? gainFor.title : 0)
+    }
+  }
+  effect(key, gain, pan = 0) {
+    if (!this.ctx) return
+    // Start shift can be pressed before its first few clips have decoded.
+    if (this.bank[key] === undefined) this.pendingEffects.set(key, [gain, pan])
+    else this.play(key, gain, pan)
   }
   play(key, gain = 0.22, pan = 0, loop = false, voice = false) {
     if (!this.ctx || !this.bank[key]) return
@@ -57,6 +86,8 @@ export class Sound {
       p = ctx.createStereoPanner()
     s.buffer = this.bank[key]
     s.loop = loop
+    // Preserve the 19.2-second loop length if the decoder includes MP3 padding.
+    if (key === 'music' && loop && s.buffer.duration > 19.2) s.loopStart = s.buffer.duration - 19.2
     g.gain.value = gain
     p.pan.value = pan
     s.connect(g)
@@ -100,6 +131,7 @@ export class Sound {
     this.current = ''
     this.lastId = ''
     this.voice = null
+    this.pendingEffects.clear()
     this.queue.length = 0
     this.clock = 0
     this.vol = 0
@@ -109,11 +141,16 @@ export class Sound {
     if (this.ctx) this.master.gain.setTargetAtTime(on ? 0 : 0.89, this.ctx.currentTime, 0.025)
   }
   pause(on) {
-    this.paused = on
-    if (this.ctx) on ? this.ctx.suspend() : this.ctx.resume()
+    if (!this.ctx) return
+    if (on) this.ctx.suspend().catch(() => {})
+    else this.ctx.resume().catch(this.onStateChange)
   }
   update(dt, s, pan) {
     if (!this.ctx) return
+    if (s.scene === 'title') {
+      this.track('music', this.musicOn ? gainFor.title : 0)
+      return
+    }
     const volume = 1 - s.blackout
     if (this.output.gain.value !== volume) this.output.gain.value = volume
     this.queue = this.queue.filter((q) => (q.ttl -= dt) > 0 && this.bank[q.id] !== null)
@@ -145,7 +182,7 @@ export class Sound {
     let sum = 0
     for (let i = 0; i < this.data.length; i += 3) sum += ((this.data[i] - 128) / 128) ** 2
     this.vol += (Math.min(1, Math.sqrt(sum / 171) * 5) - this.vol) * (1 - Math.exp(-22 * dt))
-    let hushed = s.shy || s.scene === 'report' || s.scene === 'title'
+    const hushed = s.shy || s.scene === 'report'
     this.track('office-loop', hushed ? 0.059 : gainFor['office-loop'], -0.16)
     this.track(
       'music',
