@@ -1,0 +1,10 @@
+# Only the buildable game and its static release belong in the public repo.
+/*
+!/.gitignore
+!/README.md
+!/game/
+!/docs/
+/docs/*
+!/docs/.nojekyll
+!/docs/index.html
+.DS_Store

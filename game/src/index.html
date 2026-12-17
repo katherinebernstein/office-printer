@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="You're the fourth-floor printer at Dobbins &amp; Pike. Ruin as many days as you can without getting replaced. A WebGL office comedy.">
+<title>Office Printer</title><style>/*STYLES*/</style></head>
+<body>
+<main id="stage" data-mode="title">
+ <canvas id="office" aria-label="View over the output tray in Dobbins and Pike’s fourth floor office"></canvas>
+ <div class="scrim"></div>
+ <header>
+  <div class="brand"><svg viewBox="0 0 42 36" width="42" height="36" aria-hidden="true"><path d="m2 25 19 8 19-8M2 18l19 8 19-8M2 11l19 8 19-8-19-8Z" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round" fill="none"/></svg><span>Dobbins &amp; Pike<small>Commercial Interiors</small></span></div>
+  <div id="clock"><span class="dot"></span><b id="day">Tuesday</b><time>8:52:00</time> AM</div>
+  <div class="options">
+   <button id="points" title="Misery score · P"><span>Misery</span><b>0</b><small hidden></small></button>
+   <button id="mute" aria-label="Mute sound" title="Sound · M"></button>
+   <button id="help" aria-label="How to play" title="How to play · H"></button>
+   <button id="pause" aria-label="Pause" title="Pause · Esc"></button>
+  </div>
+ </header>
+ <div id="title">
+  <div class="overline"><i></i> Fourth floor &nbsp; / &nbsp; Tuesday</div>
+  <h1>Office<br><em>Printer</em></h1>
+  <p>You’re the printer. Ruin as many days as you can without getting replaced.</p>
+  <button id="start"><span id="startIcon"></span>Start shift<kbd>↵</kbd></button>
+  <button id="jump" hidden>Choose a scene</button>
+ </div>
+ <div id="chapter" aria-live="polite"><small></small><strong></strong><span></span></div>
+ <div class="tagline" id="hint"></div>
+ <div id="patience" hidden>
+   <div class="nameplate"><b></b><span></span><i aria-hidden="true"><em></em></i></div>
+   <div class="tip"></div>
+   <button id="leave">Next person →</button>
+ </div>
+ <aside id="inspection" hidden>
+  <div class="ribbon">IT inspection &nbsp; / &nbsp; 4F–02</div>
+  <div class="alert-body">
+   <h2>Act normal.</h2>
+   <p>Martin from IT brought a new printer. <b>If he sees two faults, you’re replaced.</b></p>
+   <p>Feed a clean test page while he’s watching.</p>
+   <button id="ack">Got it</button>
+  </div>
+ </aside>
+ <div id="subtitle" aria-live="polite"><strong></strong> <span></span></div>
+ <div id="sensor" hidden><span></span></div>
+ <div id="sticky" hidden></div>
+ <aside id="console">
+  <button id="tasks" title="Service list · L" aria-label="Service list"><span></span><small>Service</small></button>
+  <div class="readout">
+   <button id="job" title="Print queue · Q">
+    <small><b id="owner"></b><span id="jobnum"></span></small><strong id="file"></strong>
+    <div class="status"><span id="status"></span><span id="path"></span></div>
+   </button>
+   <button id="copies" aria-label="Change copy count" title="Copies · C"><small>Copies</small><b>01</b><span>＋</span></button>
+  </div>
+  <div id="actionkeys"></div>
+  <div id="pop" hidden></div>
+ </aside>
+ <aside id="promotion" aria-live="polite" hidden></aside>
+ <div id="shade" hidden>
+  <section id="modal" role="dialog" aria-modal="true" aria-labelledby="heading">
+   <button id="close" aria-label="Close panel">×</button>
+   <div class="overline">Dobbins &amp; Pike &nbsp; / &nbsp; 4F–02</div>
+   <h2 id="heading"></h2>
+   <div id="content"></div>
+   <div id="foot"></div>
+  </section>
+ </div>
+ <div id="fade"></div>
+ <div id="loading">Warming up the copier…</div>
+</main>
+<script>window.folio=/*DATA*/;</script><script>/*GAME*/</script></body></html>
