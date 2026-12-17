@@ -83,9 +83,9 @@ test('the actual character meshes clear the drawers and touch the sheet through 
     const { T, v } = await import('../src/kit.js')
     const point = v(),
       axis = v(1, 0, 0)
-    function vertices(actor, visit) {
+    function vertices(actor, visit, part = actor.root) {
       actor.root.updateMatrixWorld(true)
-      actor.root.traverse((o) => {
+      part.traverse((o) => {
         if (!o.isMesh) return
         const pos = o.geometry.attributes.position
         for (let j = 0; j < pos.count; j++)
@@ -118,29 +118,40 @@ test('the actual character meshes clear the drawers and touch the sheet through 
       }
       const handling = new PaperHandling()
       handling.deposit({ person: name, job: { qty: 1, copy: 1, left: 1 } })
-      for (const age of [0, 0.4, 0.77, 1.04]) {
-        handling.elapsed = age
-        const pose = handling.pose({ progress: 0 })
-        actor.pose(2, {
-          x: 0.239,
-          z: -0.3,
-          rot: -0.11,
-          walk: 0,
-          reach: 1,
-          paper: 1,
-          bend: pose.bend,
-          target: paperWrist(pose, actor.size),
-        })
-        const center = v(...pose.center)
-        const local = v()
-        let gap = Infinity
-        vertices(actor, (p) => {
-          local.copy(p).sub(center).applyAxisAngle(axis, -pose.angle)
-          if (local.x > -0.13 && local.x < -0.07 && local.z > -0.175 && local.z < -0.12)
-            gap = Math.min(gap, Math.abs(local.y))
-        })
-        assert.ok(gap < 0.002, name + ' lost contact with the sheet by ' + gap + 'm')
-      }
+      for (const x of [0.106, 0.239])
+        for (const age of [0, 0.28, 0.4, 0.55, 0.77, 1.04]) {
+          handling.elapsed = age
+          const pose = handling.pose({ progress: 0 })
+          actor.pose(2, {
+            x,
+            z: -0.287,
+            rot: -0.11,
+            walk: 0,
+            reach: 1,
+            paper: 1,
+            bend: pose.bend,
+            withdraw: pose.withdraw,
+            target: paperWrist(pose, actor.size),
+          })
+          const center = v(...pose.center)
+          const local = v()
+          vertices(
+            actor,
+            (p) => {
+              local.copy(p).sub(center).applyAxisAngle(axis, -pose.angle)
+              if (Math.abs(local.x) < 0.13 && Math.abs(local.z) < 0.175 && Math.abs(local.y) < 0.01)
+                assert.fail(name + ' clipped the page during pickup')
+            },
+            actor.head,
+          )
+          let gap = Infinity
+          vertices(actor, (p) => {
+            local.copy(p).sub(center).applyAxisAngle(axis, -pose.angle)
+            if (local.x > -0.13 && local.x < -0.07 && local.z > -0.175 && local.z < -0.12)
+              gap = Math.min(gap, Math.abs(local.y))
+          })
+          assert.ok(gap < 0.002, name + ' lost contact with the sheet by ' + gap + 'm')
+        }
     }
   } finally {
     delete globalThis.document

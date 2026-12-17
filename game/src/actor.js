@@ -160,7 +160,7 @@ function arm(g, s, shirt, skin, short) {
   function aim(o, a, b) {
     let d = b.clone().sub(a)
     o.position.copy(a)
-    o.scale.y = d.length() / (o === top ? 0.32 : 0.283)
+    o.scale.y = d.length() / (o === top ? 0.32 : 0.303)
     o.quaternion.setFromUnitVectors(up, d.normalize())
   }
   return (shoulder, wrist, grip, pitch, yaw, roll, paper = 0) => {
@@ -555,8 +555,12 @@ export class Actor {
       bend = 0,
     } = a
     const t = time + phase
+    // Follow the sheet back with the shoulders as it leaves the tray.
+    const drawingBack = paper * (a.withdraw || 0)
+    const leanReach = reach * (1 - drawingBack)
+    const leanAside = drawingBack * (0.04 + 0.17 * smooth(0.239 - x, 0, 0.13))
     const lean = mix(
-      0.056 + 0.161 * reach + 0.08 * shy + 0.24 * down - 0.11 * shock,
+      0.056 + 0.161 * leanReach + 0.08 * shy + 0.24 * down - 0.11 * shock,
       0.3 + 0.17 * trayIndex,
       pull,
     )
@@ -574,7 +578,7 @@ export class Actor {
     torso.rotation.set(
       lean,
       -0.085 * reach + 0.07 * side,
-      0.02 * sin(t * 1.1) + 0.073 * reach - 0.043 * shock,
+      0.02 * sin(t * 1.1) + 0.073 * leanReach - 0.043 * shock - leanAside,
     )
     head.rotation.set(
       0.035 +

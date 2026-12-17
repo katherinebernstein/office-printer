@@ -368,6 +368,7 @@ export function stage(canvas) {
           trayIndex: tray.index,
           paper: paper * (1 - pull),
           bend: pickup.bend,
+          withdraw: pickup.withdraw,
           talk: speaking ? audio.vol : 0,
           grip: main ? s.grip : 0.16,
           target: hand,

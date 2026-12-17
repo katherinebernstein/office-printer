@@ -38,9 +38,9 @@ export class PaperHandling {
     const age = this.elapsed
     const lift = ease(age, 0.1, 0.71)
     const down = ease(age, 0.78, 1.32)
-    const angle = 0.68 * lift + 0.78 * ease(age, 0.69, 1.1)
-    const x = -0.095 - 0.04 * lift
-    const y = trayTop + h + 0.26 * lift + 0.055 * Math.sin(lift * Math.PI) - 0.49 * down
+    const angle = 0.55 * lift + 0.91 * ease(age, 0.69, 1.1)
+    const x = -0.095 - 0.167 * ease(age, 0.1, 0.6)
+    const y = trayTop + h + 0.22 * lift + 0.055 * Math.sin(lift * Math.PI) - 0.49 * down
     const z = leadingEdge + 0.012 - 0.18 * lift - 0.076 * down
     const c = Math.cos(angle),
       d = Math.sin(angle)
@@ -65,7 +65,7 @@ export class PaperHandling {
           : s.scene === 'poster'
             ? ease(progress, 0, 0.6)
             : ease(progress, 0.37, 0.65)
-    return { count, h, angle, center, contact, bend, reach }
+    return { count, h, angle, center, contact, bend, reach, withdraw: ease(age, 0.1, 0.4) }
   }
 }
 // Offset from the wrist to the index fingertip, in the hand's local frame.
