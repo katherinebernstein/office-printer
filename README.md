@@ -29,4 +29,10 @@ Open [the local game](http://127.0.0.1:4377/). The build includes the WebGL scen
 
 Run `npm run build` in `game/` for a self-contained `dist/Office Printer.html`. To update the GitHub Pages copy, run `npm run pages` and commit the regenerated `docs/index.html` alongside your changes. Pages serves the `docs/` directory on `main`.
 
-The bundled HTML includes notices for Three.js and the fonts. No separate reuse license has been granted for the original game or recordings.
+## License
+
+Office Printer’s source code, build tools, tests, and documentation are available under the [MIT License](LICENSE).
+
+The artwork, music, voice recordings, and sound effects are excluded from the MIT license. They’re included so you can build and play the game locally. Use your own assets or obtain permission before redistributing them.
+
+Three.js and the fonts retain their own licenses. The standalone game includes all of these notices.

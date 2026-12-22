@@ -50,13 +50,16 @@ const html = read('src/index.html', 'utf8')
   )
   .replace('/*GAME*/', () => outputFiles[0].text.replaceAll('</script', '<\\/script'))
 const credits =
+  'Office Printer source code (excludes artwork and audio)\n' +
+  read('../LICENSE', 'utf8') +
+  '\nThree.js\n' +
   read('node_modules/three/LICENSE', 'utf8') +
   fonts
     .map(([name]) => '\n' + name + '\n' + read('node_modules/@fontsource/' + name + '/LICENSE', 'utf8'))
     .join('\n')
 write(
   'dist/Office Printer.html',
-  html.replace('/*DATA*/', () => JSON.stringify({ library, lines })) + '\n<!-- Three.js\n' + credits + '-->',
+  html.replace('/*DATA*/', () => JSON.stringify({ library, lines })) + '\n<!-- ' + credits + '-->',
 )
 console.log('Built standalone WebGL game.')
 

@@ -75,4 +75,4 @@ Run `npm run build` to regenerate `game/dist/Office Printer.html` without starti
 
 The characters and set use original real-time models. A few movements can overlap nearby props.
 
-The standalone file includes the Three.js and font licenses. The service forms use Barlow Condensed, IBM Plex Sans, IBM Plex Mono and Patrick Hand. A release license for the original game code and a redistribution policy for the recordings remain undecided.
+Office Printer’s code is available under the [MIT License](../LICENSE). Artwork and audio are [excluded](../README.md#license). The standalone file also includes the licenses for Three.js and the fonts used on the service forms (Barlow Condensed, IBM Plex Sans, IBM Plex Mono and Patrick Hand).
